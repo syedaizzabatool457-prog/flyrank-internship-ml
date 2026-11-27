@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A research project exploring machine-learning-assisted prioritization of website content for editorial review using anonymized FlyRank internship data.">
+  <meta name="theme-color" content="#101d2c">
+  <meta property="og:title" content="Refresh / Content Opportunity Scoring">
+  <meta property="og:description" content="A machine-learning decision-support study for prioritizing content review.">
+  <title>Refresh / Content Opportunity Scoring — FlyRank Capstone</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Research paper home"><span class="brand-mark">F</span><span>FIELDNOTES <small>RESEARCH PAPER</small></span></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+    <nav id="mainNav" aria-label="Main navigation">
+      <a href="#abstract">Abstract</a><a href="#data">Data</a><a href="#method">Method</a><a href="#results">Results</a><a href="#recommendations">Recommendations</a><a href="#reproducibility">Reproducibility</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> FLYRANK ML INTERNSHIP · CAPSTONE · LANE 02</div>
+          <p class="hero-kicker">SEARCH INTELLIGENCE / CONTENT OPERATIONS</p>
+          <h1>Refresh / Content<br><em>Opportunity Scoring</em></h1>
+          <p class="hero-lede">A machine-learning approach to prioritizing website content for editorial review using freshness, search visibility, engagement, and observed performance trends.</p>
+          <div class="hero-meta"><span>Research &amp; decision support</span><span>·</span><span>Anonymized starter dataset</span></div>
+          <div class="hero-actions"><a class="button button-light" href="#abstract">Read the paper <span>↓</span></a><a class="text-link light-link" href="#reproducibility">Explore project artifacts ↗</a></div>
+        </div>
+        <aside class="hero-aside">
+          <div class="aside-label">THE DECISION</div>
+          <p class="decision-question">Which pages should an editorial team review first?</p>
+          <div class="aside-rule"></div>
+          <div class="mini-stat"><strong>30,000</strong><span>dataset rows</span></div>
+          <div class="mini-stat"><strong>44</strong><span>original columns</span></div>
+          <div class="mini-stat"><strong>Lane 02</strong><span>Refresh / Content Opportunity Scoring</span></div>
+          <p class="aside-foot">A ranked queue to support human judgment — not automate editorial decisions.</p>
+        </aside>
+      </div>
+      <div class="hero-bottom"><span>AN APPLIED MACHINE LEARNING STUDY</span><span>01 / RESEARCH PAPER</span></div>
+    </section>
+
+    <div class="paper-layout">
+      <aside class="toc">
+        <div class="toc-title">IN THIS PAPER</div>
+        <a href="#abstract">01 <span>Abstract</span></a>
+        <a href="#introduction">02 <span>Introduction</span></a>
+        <a href="#data">03 <span>Data</span></a>
+        <a href="#eda">04 <span>Exploratory analysis</span></a>
+        <a href="#features">05 <span>Features &amp; leakage</span></a>
+        <a href="#method">06 <span>Methodology</span></a>
+        <a href="#results">07 <span>Results</span></a>
+        <a href="#recommendations">08 <span>Recommendations</span></a>
+        <a href="#limitations">09 <span>Limitations</span></a>
+        <a href="#reproducibility">10 <span>Reproducibility</span></a>
+        <a href="#acknowledgments">11 <span>Data credit</span></a>
+      </aside>
+
+      <article class="paper">
+        <section class="paper-section abstract-section" id="abstract">
+          <div class="section-label">01 / ABSTRACT</div>
+          <h2>Abstract</h2>
+          <p class="abstract-text">This study asks which website pages should be prioritized for editorial review using content freshness, search visibility, engagement metrics, and observed performance trends. It analyzes an anonymized FlyRank starter dataset containing 30,000 records and compares a rule-based baseline with Logistic Regression, Decision Tree, and Random Forest models using a reported 80/20 train-test split. The workflow creates a binary proxy label from pages marked as having a downward trend, engineers content and search features, and evaluates ranking quality with Precision@K alongside classification metrics. The earlier run reported higher Precision@K values for the machine-learning models than for the baseline, but those figures are preliminary because the selected feature set included <code>trend_pct</code>, which may leak information closely related to the target. The project therefore presents a human-in-the-loop prioritization framework and identifies leakage-free retraining and validation as necessary before the reported model performance can be treated as reliable.</p>
+          <div class="keyword-row"><b>Keywords</b><span>Content refresh</span><span>Search visibility</span><span>Machine learning</span><span>Precision@K</span><span>Editorial prioritization</span></div>
+        </section>
+
+        <section class="paper-section" id="introduction">
+          <div class="section-label">02 / INTRODUCTION</div>
+          <h2>From content signals to a review decision</h2>
+          <p>Editorial teams often manage more pages than they can review at once. A useful prioritization process can help them decide where to begin by bringing together signals such as how recently a page was updated, how much search visibility it receives, how users engage with it, and whether its observed performance is moving downward.</p>
+          <p>This capstone frames the task as <strong>decision support</strong>. Rather than automatically rewriting, deleting, or refreshing content, the system produces a ranked set of pages for human inspection. Editors can then investigate the context and choose an appropriate action.</p>
+          <div class="question-card"><span>RESEARCH QUESTION</span><h3>Which website pages should be prioritized for editorial review based on content freshness, search visibility, engagement metrics, and observed performance trends?</h3></div>
+          <h3>Research objectives</h3>
+          <ul class="check-list">
+            <li>Explore anonymized search, engagement, and content-freshness data.</li>
+            <li>Define an observable trend-based proxy label for analysis.</li>
+            <li>Build a transparent rule-based baseline and compare machine-learning approaches.</li>
+            <li>Evaluate ranking usefulness with Precision@K.</li>
+            <li>Translate scores into reason-coded recommendations for editorial review.</li>
+          </ul>
+        </section>
+
+        <section class="paper-section" id="data">
+          <div class="section-label">03 / DATA</div>
+          <h2>Dataset and scope</h2>
+          <p>The project used the anonymized FlyRank starter file <code>content_refresh_anonymized.csv</code>. The inspected dataset contained 30,000 rows and 44 original columns. The fields represented search performance, engagement, content characteristics, freshness, and observed trend information.</p>
+          <div class="stat-grid">
+            <div class="stat-card"><strong>30,000</strong><span>Rows inspected</span></div>
+            <div class="stat-card"><strong>44</strong><span>Original columns</span></div>
+            <div class="stat-card"><strong>0</strong><span>Duplicate rows reported</span></div>
+            <div class="stat-card"><strong>54.21%</strong><span>Down-trend proxy-label rate</span></div>
+          </div>
+          <h3>Data domains used in the workflow</h3>
+          <div class="data-cards">
+            <div class="data-card"><span class="card-index">A</span><h4>Search performance</h4><p>Impressions, clicks, click-through rate (CTR), average position, and related visibility measures.</p></div>
+            <div class="data-card"><span class="card-index">B</span><h4>Content &amp; freshness</h4><p>Word count, content age, days since last update, and content-related descriptors.</p></div>
+            <div class="data-card"><span class="card-index">C</span><h4>Engagement &amp; trends</h4><p>Engagement measures and observed trend indicators, including recent and previous period aggregates.</p></div>
+          </div>
+          <h3>Observed trend distribution</h3>
+          <p>The target was derived from <code>trend_direction</code>. The initial inspection reported the following categories:</p>
+          <div class="chart-card">
+            <div class="chart-heading"><div><h4>Records by observed trend</h4><p>Counts from the initial dataset inspection</p></div><span class="chart-tag">N = 30,000</span></div>
+            <div class="bar-chart" role="img" aria-label="Trend counts: down 16,262; stable 5,962; up 4,388; new 2,236; flat 1,152">
+              <div class="bar-row"><span>Down</span><div class="bar-track"><i style="width:100%"></i></div><b>16,262</b></div>
+              <div class="bar-row"><span>Stable</span><div class="bar-track"><i style="width:36.7%"></i></div><b>5,962</b></div>
+              <div class="bar-row"><span>Up</span><div class="bar-track"><i style="width:27%"></i></div><b>4,388</b></div>
+              <div class="bar-row"><span>New</span><div class="bar-track"><i style="width:13.8%"></i></div><b>2,236</b></div>
+              <div class="bar-row"><span>Flat</span><div class="bar-track"><i style="width:7.1%"></i></div><b>1,152</b></div>
+            </div>
+            <p class="chart-note">Bars are scaled to the largest category. Counts are reported from the project inspection.</p>
+          </div>
+          <h3>Missingness and exclusions</h3>
+          <p>Missing values were observed in several fields, including <code>provider_used</code> (21,438), <code>word_count</code>/<code>char_count</code> and related tiers (7,699), <code>model_used</code> (5,733), <code>trend_pct</code> (3,388), competition-related fields (about 2,468), <code>main_intent</code> (2,374), and <code>scroll_rate</code> (125). The preprocessing pipeline handled numerical and categorical missingness separately.</p>
+          <p>Identifiers and sensitive fields such as client, content, and page identifiers and URL fields were excluded from model inputs. No client names, domains, private queries, credentials, or raw page records are published here.</p>
+          <div class="note"><strong>Date-window note.</strong> The available project notes identify 90-day aggregates and recent/previous 30-day metrics, but do not specify exact calendar dates. This paper does not infer or invent dates.</div>
+        </section>
+
+        <section class="paper-section" id="eda">
+          <div class="section-label">04 / EXPLORATORY ANALYSIS</div>
+          <h2>Understanding the data before modeling</h2>
+          <p>The exploratory workflow checked dataset shape, columns, data types, duplicate records, missing values, label distribution, and relationships among search, content, freshness, and engagement variables. This inspection informed the choice of candidate features and highlighted data-quality considerations.</p>
+          <div class="insight-list">
+            <div><b>01</b><p><strong>Observed trends are imbalanced.</strong> The down category accounted for 16,262 of 30,000 records (about 54.21%), forming the positive proxy class.</p></div>
+            <div><b>02</b><p><strong>Missingness varies by field.</strong> Several provider, content, and model-related columns had substantial missing values, motivating imputation in the modeling pipeline.</p></div>
+            <div><b>03</b><p><strong>Visibility and engagement are distinct signals.</strong> The project explored impressions, clicks, CTR, average position, and engagement rather than treating any one metric as a complete measure of content quality.</p></div>
+            <div><b>04</b><p><strong>Freshness is contextual.</strong> Content age and time since last update can help prioritize inspection, but age alone does not establish that content is outdated or needs revision.</p></div>
+          </div>
+          <p class="small-muted">Only verified summary statistics available in the project notes are displayed. Additional EDA charts should be added from the original notebook outputs rather than reconstructed from assumptions.</p>
+        </section>
+
+        <section class="paper-section" id="features">
+          <div class="section-label">05 / FEATURES &amp; LEAKAGE CONTROL</div>
+          <h2>Representing pages for a model</h2>
+          <p>The workflow engineered additional numerical representations to make some relationships easier for models to learn.</p>
+          <div class="table-wrap"><table><thead><tr><th>Engineered feature</th><th>Definition</th><th>Purpose</th></tr></thead><tbody>
+            <tr><td><code>content_age_since_update</code></td><td><code>(content_age_days - days_since_last_update).clip(lower=0)</code></td><td>Approximate age accumulated before the last update.</td></tr>
+            <tr><td><code>calculated_ctr_90d</code></td><td><code>clicks_90d / impressions_90d</code></td><td>Calculate a CTR-like ratio while safely handling zero impressions.</td></tr>
+            <tr><td><code>log_impressions_90d</code></td><td><code>log1p(impressions_90d)</code></td><td>Compress a potentially skewed impressions distribution.</td></tr>
+            <tr><td><code>log_word_count</code></td><td><code>log1p(word_count)</code></td><td>Compress differences in content length.</td></tr>
+            <tr><td><code>position_quality</code></td><td><code>1 / (1 + avg_position)</code></td><td>Transform average position so larger values correspond to better positions.</td></tr>
+          </tbody></table></div>
+          <h3>Preprocessing</h3>
+          <div class="two-col">
+            <div class="method-card"><h4>Numerical features</h4><p>Median imputation for missing values, followed by <code>StandardScaler</code> to standardize feature scales.</p></div>
+            <div class="method-card"><h4>Categorical features</h4><p>Most-frequent imputation followed by <code>OneHotEncoder(handle_unknown="ignore")</code>.</p></div>
+          </div>
+          <p>A <code>ColumnTransformer</code> combined the numerical and categorical transformations into a preprocessing pipeline.</p>
+          <div class="warning-card">
+            <div class="warning-title"><span>!</span> Critical: target-leakage risk identified</div>
+            <p>The earlier feature-selection workflow retained <code>trend_pct</code>. This field is closely related to <code>trend_direction</code>, which was used to create the target label. If it encodes the same or closely overlapping trend information, the model can indirectly receive information about the answer it is asked to predict.</p>
+            <p><strong>Consequence:</strong> the near-perfect preliminary model scores may be inflated and should not be interpreted as trustworthy predictive performance.</p>
+            <p><strong>Required correction:</strong> remove <code>trend_pct</code>, inspect other potentially target-derived fields, retrain every model, and reevaluate on the same appropriately defined holdout design. Corrected metrics are not supplied in the project information used to prepare this page, so they are not invented here.</p>
+          </div>
+          <p>The target and direct identifiers were excluded from model inputs. The project notes list 46 selected features in the earlier run; that count belongs to the preliminary feature set and may change after leakage checks.</p>
+        </section>
+
+        <section class="paper-section" id="method">
+          <div class="section-label">06 / METHODOLOGY</div>
+          <h2>Baseline, models, and evaluation</h2>
+          <h3>Proxy target definition</h3>
+          <div class="code-line">is_declining_label = 1 if trend_direction == "down"; otherwise 0</div>
+          <p>This produced 16,262 positive records and 13,738 other records, a positive rate of approximately 54.21%. It is an observed-trend proxy, not a label confirming that a refresh is needed and not a future-period outcome.</p>
+          <h3>Train-test design</h3>
+          <p>The earlier workflow reported 24,000 training samples and 6,000 testing samples (80/20), with random state 42. The code checked whether a <code>client_holdout</code> field was available and otherwise used a stratified random split. The saved summary does not establish which branch produced the reported split, so this paper does not claim that a client-level holdout was definitely used. The train and test declining rates were reported as approximately 54.21% and 54.20%.</p>
+          <h3>Rule-based baseline</h3>
+          <p>The baseline prioritized pages that were both stale and visible:</p>
+          <div class="formula-card"><div><span>STALE</span><code>days_since_last_update ≥ 180</code></div><div><span>VISIBLE</span><code>impressions_90d ≥ 500</code></div><div><span>SCORE</span><code>stale × visible × impressions_90d</code></div></div>
+          <p>A positive baseline score produced the action <em>review</em>; otherwise the action was <em>monitor</em>.</p>
+          <h3>Machine-learning models</h3>
+          <div class="model-grid">
+            <div class="model-card"><span>MODEL 01</span><h4>Logistic Regression</h4><p>A linear classification model used as an interpretable baseline for estimating the probability of the positive class.</p><small>max_iter=1000 · class_weight=balanced</small></div>
+            <div class="model-card"><span>MODEL 02</span><h4>Decision Tree</h4><p>A tree-based model that learns a sequence of feature-based splits to separate the two classes.</p><small>max_depth=4 · min_samples_leaf=20</small></div>
+            <div class="model-card"><span>MODEL 03</span><h4>Random Forest</h4><p>An ensemble of decision trees that combines multiple tree predictions to produce a classification score.</p><small>200 trees · max_depth=8 · min_samples_leaf=10</small></div>
+          </div>
+          <p>All three earlier configurations used balanced class weights and random state 42. The Random Forest also used <code>n_jobs=-1</code>. These models were evaluated through a shared preprocessing-and-model pipeline.</p>
+          <h3>Evaluation metrics</h3>
+          <div class="metric-grid">
+            <div><b>Precision</b><p>Of the records predicted positive, the proportion that were actually positive.</p></div>
+            <div><b>Recall</b><p>Of all actual positive records, the proportion the model identified.</p></div>
+            <div><b>F1-score</b><p>The harmonic mean of precision and recall.</p></div>
+            <div><b>ROC-AUC</b><p>How well the model separates the classes across classification thresholds.</p></div>
+            <div><b>Precision@K</b><p>The share of the top K ranked records that are positive. This is especially relevant when editors can inspect only a limited number of pages.</p></div>
+          </div>
+        </section>
+
+        <section class="paper-section" id="results">
+          <div class="section-label">07 / RESULTS</div>
+          <h2>Preliminary model comparison</h2>
+          <div class="warning-inline"><strong>Read before interpreting:</strong> The values below are from the earlier workflow that included the leakage-prone <code>trend_pct</code> feature. They are shown for transparent reporting, not as validated final performance. A leakage-free retraining run is still required.</div>
+          <h3>Baseline versus the earlier selected model</h3>
+          <div class="chart-card">
+            <div class="chart-heading"><div><h4>Precision@K</h4><p>Earlier reported values · same reported test split</p></div><span class="chart-tag warning-tag">PRELIMINARY</span></div>
+            <div class="legend"><span><i class="legend-blue"></i> Rule-based baseline</span><span><i class="legend-gold"></i> Earlier ML result</span></div>
+            <div class="compare-chart">
+              <div class="compare-row"><b>@10</b><div class="compare-bars"><div><i class="base" style="width:80%"></i><small>0.80</small></div><div><i class="ml" style="width:100%"></i><small>1.00</small></div></div></div>
+              <div class="compare-row"><b>@20</b><div class="compare-bars"><div><i class="base" style="width:65%"></i><small>0.65</small></div><div><i class="ml" style="width:100%"></i><small>1.00</small></div></div></div>
+              <div class="compare-row"><b>@50</b><div class="compare-bars"><div><i class="base" style="width:58%"></i><small>0.58</small></div><div><i class="ml" style="width:100%"></i><small>1.00</small></div></div></div>
+            </div>
+            <p class="chart-note">The ML values represent the earlier reported Precision@K results. The chart does not establish a leakage-free performance gain.</p>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>Earlier run</th><th>Precision</th><th>Recall</th><th>F1</th><th>ROC-AUC</th><th>P@10 / 20 / 50</th></tr></thead><tbody>
+            <tr><td>Logistic Regression</td><td>0.9862</td><td>0.9689</td><td>0.9775</td><td>0.9962</td><td>1.00 / 1.00 / 1.00</td></tr>
+            <tr><td>Decision Tree</td><td>1.0000</td><td>0.9994</td><td>0.9997</td><td>≈1.0000</td><td>1.00 / 1.00 / 1.00</td></tr>
+            <tr><td>Random Forest</td><td>1.0000</td><td>0.9994</td><td>0.9997</td><td>0.9998</td><td>1.00 / 1.00 / 1.00</td></tr>
+          </tbody></table></div>
+          <div class="table-wrap"><table><thead><tr><th>Ranking metric</th><th>Baseline</th><th>Earlier ML result</th></tr></thead><tbody>
+            <tr><td>Precision@10</td><td>0.80</td><td>1.00</td></tr>
+            <tr><td>Precision@20</td><td>0.65</td><td>1.00</td></tr>
+            <tr><td>Precision@50</td><td>0.58</td><td>1.00</td></tr>
+          </tbody></table></div>
+          <p>The earlier selection logic chose Logistic Regression because it appeared first among models tied at Precision@20. This tie does not establish that it was meaningfully superior to the other two models.</p>
+          <h3>Feature importance: a warning signal</h3>
+          <p>The earlier Logistic Regression inspection ranked features using absolute coefficient magnitudes. <code>trend_pct</code> had the largest reported magnitude (about 38.73), followed by recent and previous 30-day impressions. Its dominance reinforces the need to investigate leakage. Absolute coefficient magnitude indicates strength on the transformed scale, not whether a feature increases or decreases the predicted probability.</p>
+          <div class="pending-card"><span class="pending-dot"></span><div><strong>Leakage-free evaluation: pending</strong><p>Remove <code>trend_pct</code> and other target-derived fields, rerun the pipeline, fix ranking tie-breaks, and replace this preliminary results section with the corrected outputs when available.</p></div></div>
+        </section>
+
+        <section class="paper-section" id="recommendations">
+          <div class="section-label">08 / RANKED RECOMMENDATIONS</div>
+          <h2>Turn a score into an editorial action</h2>
+          <p>The earlier workflow generated a <code>review_priority_score</code>, ranked pages by score, and attached reason codes intended to make recommendations easier to inspect. The score is a prioritization aid; it is not a measure of guaranteed impact or content quality.</p>
+          <h3>Proposed action thresholds</h3>
+          <div class="priority-list">
+            <div class="priority-item high"><span class="priority-range">≥ 0.70</span><div><b>High Priority Review</b><p>Inspect the page first, considering observed trend, freshness, visibility, and possible CTR issues.</p></div></div>
+            <div class="priority-item review"><span class="priority-range">0.40–0.69</span><div><b>Review</b><p>Examine relevance, completeness, metadata, and alignment with search intent.</p></div></div>
+            <div class="priority-item monitor"><span class="priority-range">0.20–0.39</span><div><b>Monitor</b><p>Continue observing performance and gather more evidence before making changes.</p></div></div>
+            <div class="priority-item low"><span class="priority-range">&lt; 0.20</span><div><b>Low Priority</b><p>Lower immediate review urgency while retaining normal monitoring.</p></div></div>
+          </div>
+          <p class="small-muted">These thresholds were proposed in the project workflow. They are operational categories, not universal or experimentally optimized cutoffs.</p>
+          <h3>Reason codes in the earlier workflow</h3>
+          <div class="reason-grid">
+            <div>01 <b>Not updated recently</b><p>Days since last update meets the 180-day rule.</p></div>
+            <div>02 <b>Meaningful search visibility</b><p>90-day impressions meet the 500-impression rule.</p></div>
+            <div>03 <b>Average position outside top 10</b><p>Average position is greater than 10.</p></div>
+            <div>04 <b>Potential CTR improvement</b><p>CTR is below the workflow's 0.20 threshold.</p></div>
+            <div>05 <b>Observed declining trend</b><p>The recorded trend direction is down.</p></div>
+            <div>06 <b>Model-identified priority</b><p>The model score indicates potential review priority.</p></div>
+          </div>
+          <h3>How an editor should use the queue</h3>
+          <ol class="number-list">
+            <li>Start with the highest-ranked eligible items, after validating the corrected model ranking.</li>
+            <li>Read the reason codes and inspect the underlying page context in the authorized editorial workflow.</li>
+            <li>Decide whether to refresh, expand, protect, monitor, merge, or take no action.</li>
+            <li>Record the decision and later evaluate outcomes with an appropriate future-period design.</li>
+          </ol>
+          <div class="warning-card subtle-warning"><strong>Ranking implementation note</strong><p>The earlier Top-20 output showed scores tied at 1.0 and displayed rank values that were not sequential within the displayed rows. A deterministic tie-break rule and corrected sorting/ranking implementation are needed before publishing that queue as a final ranked list. No raw page identifiers or private records are displayed on this page.</p></div>
+        </section>
+
+        <section class="paper-section" id="limitations">
+          <div class="section-label">09 / LIMITATIONS</div>
+          <h2>What this study cannot claim</h2>
+          <div class="limitations-list">
+            <div><b>Proxy target</b><p>The label reflects an observed down trend, not a confirmed need to refresh a page.</p></div>
+            <div><b>Potential target leakage</b><p>The earlier feature set included <code>trend_pct</code>, which may encode information related to the target and inflate preliminary metrics.</p></div>
+            <div><b>No future-period proof</b><p>The reported random split does not establish how well the system predicts future declines. A time-aware validation design with a genuinely future label is needed for that claim.</p></div>
+            <div><b>Dataset scope</b><p>An anonymized starter dataset may not represent every website, industry, or content type.</p></div>
+            <div><b>Unspecified calendar windows</b><p>The exact calendar dates for the aggregated periods were not provided in the available project notes.</p></div>
+            <div><b>No causal conclusion</b><p>Associations in the data do not prove that a feature caused a decline or that refreshing a page will improve performance.</p></div>
+            <div><b>No Google algorithm claim</b><p>This project does not reveal, prove, or reverse-engineer Google's ranking algorithm.</p></div>
+            <div><b>Human review remains essential</b><p>Scores are decision support. Editors must inspect context and make the final decision.</p></div>
+          </div>
+          <h3>Next steps for a stronger study</h3>
+          <ul><li>Remove <code>trend_pct</code> and audit all candidate predictors for target-derived information.</li><li>Retrain and compare all models using the same clean split and baseline.</li><li>Fix tied-score ordering with a documented, deterministic secondary sort.</li><li>Where suitable future-window labels exist, add time-aware validation and test on later periods.</li><li>Track editorial decisions and outcomes before claiming operational impact.</li></ul>
+        </section>
+
+        <section class="paper-section" id="reproducibility">
+          <div class="section-label">10 / REPRODUCIBILITY</div>
+          <h2>Code, notebooks, and artifacts</h2>
+          <p>The project is organized in a GitHub repository. The notebooks document the workflow, while output files provide the earlier model comparison, predictions, review queue, feature importance, and visualizations. The published repository should be treated as the source of truth for the latest reproducible run.</p>
+          <div class="repo-card">
+            <div><span class="repo-label">PROJECT REPOSITORY</span><h3>flyrank-internship-ml</h3><p>Source code, assignment notebooks, capstone notebook, and project outputs.</p></div>
+            <a class="button button-dark" href="https://github.com/syedaizzabatool457-prog/flyrank-internship-ml" target="_blank" rel="noopener">Open GitHub ↗</a>
+          </div>
+          <div class="artifact-list">
+            <div><span>NOTEBOOK</span><b>Capstone notebook</b><a href="https://github.com/syedaizzabatool457-prog/flyrank-internship-ml/blob/main/work/notebooks/capstone.ipynb" target="_blank" rel="noopener">View notebook ↗</a></div>
+            <div><span>OUTPUT</span><b>Model comparison</b><code>work/outputs/model_comparison.csv</code></div>
+            <div><span>OUTPUT</span><b>Model results</b><code>work/outputs/model_results.json</code></div>
+            <div><span>OUTPUT</span><b>Ranked review queue</b><code>work/outputs/final_review_queue.csv</code></div>
+            <div><span>OUTPUT</span><b>Feature importance</b><code>work/outputs/feature_importance.csv</code></div>
+            <div><span>OUTPUT</span><b>Charts</b><code>work/outputs/charts/</code></div>
+          </div>
+          <p class="small-muted">Artifact links above point to repository paths. They will work once the corresponding files are committed to the repository. Confirm each file exists before final submission.</p>
+        </section>
+
+        <section class="paper-section acknowledgments" id="acknowledgments">
+          <div class="section-label">11 / ACKNOWLEDGMENTS &amp; DATA CREDIT</div>
+          <h2>Data source acknowledgement</h2>
+          <p>Built on the <a href="https://flyrank.ai" target="_blank" rel="noopener">FlyRank ML Internship dataset</a>. The project uses the anonymized starter dataset for educational and research purposes. This acknowledgement credits the data source and does not imply endorsement of the analysis by FlyRank.</p>
+        </section>
+
+        <section class="paper-section conclusion" id="conclusion">
+          <div class="section-label">12 / CONCLUSION</div>
+          <h2>A queue is a starting point, not a verdict</h2>
+          <p>This capstone developed an end-to-end workflow for exploring content and search signals, defining a trend-based proxy label, comparing a rule-based baseline with machine-learning models, and translating model scores into reason-coded editorial priorities. The workflow demonstrates how ranking can help teams focus limited review capacity, while also showing why careful leakage checks and validation design matter. The earlier near-perfect results remain preliminary until the feature leakage risk and ranking implementation are corrected. Ultimately, the value of the system lies in helping human editors investigate pages more systematically—not in replacing editorial judgment or promising ranking gains.</p>
+        </section>
+
+        <footer class="paper-footer">
+          <div><span class="footer-mark">F</span><p><strong>Refresh / Content Opportunity Scoring</strong><br>FlyRank ML Internship Capstone · Lane 02</p></div>
+          <a href="#top">Back to top ↑</a>
+          <small>Research decision support · Anonymized project reporting</small>
+        </footer>
+      </article>
+    </div>
+  </main>
+  <script src="assets/script.js"></script>
+</body>
+</html>
